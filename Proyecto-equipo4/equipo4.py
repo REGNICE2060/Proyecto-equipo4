@@ -24,6 +24,69 @@ con = mysql.connector.connect(
 )
 cur = con.cursor()
 
+#REGINA GOMEZ
+CREATE DATABASE IF NOT EXISTS proyecto1;
+USE proyecto1;
+
+CREATE TABLE IF NOT EXISTS docentes (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  nombre VARCHAR(100) UNIQUE,
+  grado VARCHAR(50)
+);
+
+CREATE TABLE IF NOT EXISTS directores (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  nombre VARCHAR(100) UNIQUE
+);
+
+CREATE TABLE IF NOT EXISTS alumnos (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  nombre VARCHAR(100),
+  grado VARCHAR(50),
+  estado VARCHAR(50)
+);
+
+CREATE TABLE IF NOT EXISTS asistencia (
+  alumno VARCHAR(100),
+  grado VARCHAR(50),
+  retardos INT DEFAULT 0,
+  faltas INT DEFAULT 0,
+  PRIMARY KEY(alumno, grado)
+);
+
+CREATE TABLE IF NOT EXISTS incidencias (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  alumno VARCHAR(100),
+  grado VARCHAR(50),
+  motivo VARCHAR(255),
+  fecha VARCHAR(20),
+  docente VARCHAR(100)
+);
+
+CREATE TABLE IF NOT EXISTS pendientes (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  texto VARCHAR(255)
+);
+
+-- DATOS INICIALES
+INSERT INTO docentes (nombre, grado) VALUES
+("Prof. Maria Lopez","Primero"),
+("Prof. Juan Perez","Segundo"),
+("Prof. Ana Torres","Tercero"),
+("Prof. Carlos Ruiz","Cuarto"),
+("Prof. Fernanda Gomez","Quinto"),
+("Prof. Luis Mendoza","Sexto");
+
+-- SOLO 1 DIRECTOR
+INSERT INTO directores (nombre) VALUES ("Director General");
+
+INSERT INTO pendientes (texto) VALUES
+("📝 Revisar 3 reportes"),
+("📋 Aprobar asistencia"),
+("📚 Firmar boletas"),
+("👨‍👩‍👧 Junta padres 10am"),
+("📢 Honores lunes - Sexto");
+
 # Crear tablas si no existen
 cur.execute("CREATE TABLE IF NOT EXISTS docentes (id INT AUTO_INCREMENT PRIMARY KEY, nombre VARCHAR(100) UNIQUE, grado VARCHAR(50))")
 cur.execute("CREATE TABLE IF NOT EXISTS directores (id INT AUTO_INCREMENT PRIMARY KEY, nombre VARCHAR(100) UNIQUE)")
