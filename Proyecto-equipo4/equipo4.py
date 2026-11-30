@@ -9,16 +9,9 @@ from tkinter import ttk, messagebox
 from datetime import date
 import mysql.connector # type: ignore
 import os
-<<<<<<< HEAD:equipo4.py
 import fitz # type: ignore
 from PIL import Image, ImageTk # type: ignore
 import openpyxl # type: ignore
-=======
-import fitz
-#Uriel hizo este comentario desde la cuenta de Regina 
-#URIEL VAZQUEZ 
-from PIL import Image, ImageTk
->>>>>>> b3f79983eedb6f89834a74988fff5c971b962d7f:Proyecto-equipo4/equipo4.py
 
 # ===== CONEXION XAMPP =====
 con = mysql.connector.connect(
@@ -95,7 +88,6 @@ INSERT INTO pendientes (texto) VALUES
 
 '''
 # Crear tablas si no existen
->>>>>>> b3f79983eedb6f89834a74988fff5c971b962d7f:Proyecto-equipo4/equipo4.py
 cur.execute("CREATE TABLE IF NOT EXISTS docentes (id INT AUTO_INCREMENT PRIMARY KEY, nombre VARCHAR(100) UNIQUE, grado VARCHAR(50))")
 cur.execute("CREATE TABLE IF NOT EXISTS directores (id INT AUTO_INCREMENT PRIMARY KEY, nombre VARCHAR(100) UNIQUE)")
 cur.execute("CREATE TABLE IF NOT EXISTS alumnos (id INT AUTO_INCREMENT PRIMARY KEY, nombre VARCHAR(100), grado VARCHAR(50), estado VARCHAR(50))")
@@ -357,7 +349,7 @@ def crear_tabla_asistencia_con_colores(parent, grado_actual="Tercero", es_docent
     btns_arriba=tk.Frame(parent, bg=FONDO); btns_arriba.pack(fill="x", padx=25, pady=6)
     tabla_frame=tk.Frame(parent, bg=BLANCO, highlightbackground="#E2E8F0", highlightthickness=2); tabla_frame.pack(fill="both", expand=True, padx=25, pady=5)
     style=ttk.Style(); style.configure("Treeview", font=("Arial",13,"bold"), rowheight=38); style.configure("Treeview.Heading", font=("Arial",12,"bold"))
-    cols=("No","Alumno","Grado","Estado","Alerta"); tabla=ttk.Treeview(tabla_frame, columns=cols, show="headings", height=10)
+    cols=("No","Alumno","Grado","Estado","⚠️ Advertencia"); tabla=ttk.Treeview(tabla_frame, columns=cols, show="headings", height=10)
     for col, txt in zip(cols, ["No","Alumno","Grado","Estado","⚠️ Advertencia"]): tabla.heading(col, text=txt)
     tabla.column("No", width=40, anchor="center"); tabla.column("Alumno", width=180); tabla.column("Grado", width=90, anchor="center"); tabla.column("Estado", width=140, anchor="center"); tabla.column("Alerta", width=260, anchor="center")
     tabla.pack(fill="both", expand=True, padx=8, pady=8)
