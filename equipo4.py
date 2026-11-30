@@ -3,21 +3,17 @@ from tkinter import ttk, messagebox
 from datetime import date
 import mysql.connector # type: ignore
 import os
-import fitz
-#URIEL VAZQUEZ 
-from PIL import Image, ImageTk
+import fitz # type: ignore
+from PIL import Image, ImageTk # type: ignore
+import openpyxl # type: ignore
 
 # ===== CONEXION XAMPP =====
 con = mysql.connector.connect(
-    host="localhost",
-    user="root",
-    password="",
-    database="proyecto1",
-    port=3306
+    host="localhost", user="root", password="",
+    database="proyecto1", port=3306
 )
 cur = con.cursor()
 
-# Crear tablas si no existen
 cur.execute("CREATE TABLE IF NOT EXISTS docentes (id INT AUTO_INCREMENT PRIMARY KEY, nombre VARCHAR(100) UNIQUE, grado VARCHAR(50))")
 cur.execute("CREATE TABLE IF NOT EXISTS directores (id INT AUTO_INCREMENT PRIMARY KEY, nombre VARCHAR(100) UNIQUE)")
 cur.execute("CREATE TABLE IF NOT EXISTS alumnos (id INT AUTO_INCREMENT PRIMARY KEY, nombre VARCHAR(100), grado VARCHAR(50), estado VARCHAR(50))")
@@ -26,22 +22,23 @@ cur.execute("CREATE TABLE IF NOT EXISTS incidencias (id INT AUTO_INCREMENT PRIMA
 cur.execute("CREATE TABLE IF NOT EXISTS pendientes (id INT AUTO_INCREMENT PRIMARY KEY, texto VARCHAR(255))")
 con.commit()
 
-#VALENTINA REYES GUTIERREZ 
-import openpyxl
-
+# ===== CARGA MASIVA ARREGLADA =====
 def carga_masiva(nombre_excel):
-    wb = openpyxl.load_workbook(nombre_excel)
-    ws = wb.active
-
-    encabezados = [celda.value for celda in ws[1]]
-
-    for fila in ws.iter_rows(min_row=2, values_only=True):
-        registro = dict(zip(encabezados, fila))
-        print(registro)
+    if not os.path.exists(nombre_excel):
+        print(f"No existe {nombre_excel}, se omite carga masiva")
+        return
+    try:
+        wb = openpyxl.load_workbook(nombre_excel)
+        ws = wb.active
+        encabezados = [c.value for c in ws[1]]
+        for fila in ws.iter_rows(min_row=2, values_only=True):
+            registro = dict(zip(encabezados, fila))
+            print(registro)
+    except Exception as e:
+        print("Error carga masiva:", e)
 
 carga_masiva("datos.xlsx")
 
-# Datos iniciales
 def inicializar():
     cur.execute("SELECT COUNT(*) FROM docentes")
     if cur.fetchone()[0]==0:
@@ -64,9 +61,6 @@ def inicializar():
             cur.execute("INSERT INTO pendientes (texto) VALUES (%s)", (p,))
     con.commit()
 inicializar()
-
-#MIGUEL SALVADOR 
-from PIL import Image, ImageTk
 
 def get_docentes():
     cur.execute("SELECT nombre, grado FROM docentes"); return dict(cur.fetchall())
@@ -100,7 +94,6 @@ FUENTE_TITULO=("Arial",18,"bold"); FUENTE_SUB=("Arial",14,"bold"); FUENTE_NORMAL
 FUENTE_LABEL=("Arial",13,"bold"); FUENTE_BOTON=("Arial",13,"bold"); FUENTE_CHICA=("Arial",12,"bold")
 
 RUTA_GLOSARIO = os.path.join(os.path.dirname(__file__), "glosario.pdf")
-
 root=tk.Tk(); root.title("ESCUELA PRIMARIA NEZAHUALCOYOTL"); root.configure(bg=FONDO)
 try: root.state('zoomed')
 except: root.attributes('-zoomed', True)
@@ -156,7 +149,49 @@ def dialogo_acoplado(titulo, mensaje):
     tk.Label(win, text=mensaje, bg=BLANCO, font=("Arial",13,"bold"), wraplength=300, justify="center").pack(pady=10)
     tk.Button(win, text="Aceptar", bg=ROSA, fg=BLANCO, bd=0, font=FUENTE_BOTON, pady=8, padx=22, command=win.destroy).pack(pady=15)
 
-# ===== NUEVO: GLOSARIO PDF =====
+# ===== NUEVO: KPI ANIMADOS GRANDES =====
+class KPICard:
+    def __init__(self, parent, titulo, emoji, color, valor_inicial=0):
+        self.valor_final = valor_inicial
+        self.valor_actual = 0
+        self.color = color
+        frame = tk.Frame(parent, bg=BLANCO, highlightbackground=color, highlightthickness=4, padx=18, pady=14)
+        frame.pack(side="left", fill="both", expand=True, padx=8)
+        self.frame = frame
+        tk.Label(frame, text=f"{emoji} {titulo}", bg=BLANCO, font=("Arial",14,"bold"), fg="#64748B").pack(anchor="w")
+        self.lbl_num = tk.Label(frame, text="0", bg=BLANCO, font=("Arial",42,"bold"), fg=color)
+        self.lbl_num.pack(anchor="w")
+        self.lbl_bar = tk.Label(frame, text="", bg=color, font=("Arial",4))
+        self.lbl_bar.pack(fill="x", pady=(4,0))
+        self.barra_fondo = tk.Frame(frame, bg="#E2E8F0", height=10)
+        self.barra_fondo.pack(fill="x", pady=6)
+        self.barra = tk.Frame(self.barra_fondo, bg=color, height=10, width=10)
+        self.barra.place(x=0, y=0, relheight=1)
+
+    def animar_a(self, nuevo_valor, total):
+        self.valor_final = nuevo_valor
+        self.total = max(total, 1)
+        self.valor_actual = 0
+        self._paso()
+
+    def _paso(self):
+        if self.valor_actual < self.valor_final:
+            # Salto suave
+            salto = max(1, (self.valor_final - self.valor_actual)//5 + 1)
+            self.valor_actual = min(self.valor_final, self.valor_actual + salto)
+            self.lbl_num.config(text=str(self.valor_actual))
+            # Efecto POP: agranda un poco
+            escala = 42 + (3 if self.valor_actual % 2 == 0 else 0)
+            self.lbl_num.config(font=("Arial", escala, "bold"))
+            # Barra animada
+            pct = self.valor_actual / self.total if self.total else 0
+            self.barra.place(x=0, y=0, relwidth=max(pct, 0.05), relheight=1)
+            self.frame.after(45, self._paso)
+        else:
+            self.lbl_num.config(text=str(self.valor_final), font=("Arial",42,"bold"))
+            pct = self.valor_final / self.total if self.total else 0
+            self.barra.place(x=0, y=0, relwidth=max(pct, 0.05), relheight=1)
+
 def crear_vista_glosario(parent):
     for w in parent.winfo_children(): w.destroy()
     parent.configure(bg=FONDO)
@@ -221,7 +256,20 @@ def crear_tabla_asistencia_con_colores(parent, grado_actual="Tercero", es_docent
     parent.configure(bg=FONDO)
     tk.Label(parent, text=f"📋 Asistencia Primaria - {grado_actual}° (XAMPP)", bg=FONDO, font=FUENTE_TITULO, fg=AZUL).pack(anchor="w", padx=25, pady=(15,2))
     tk.Label(parent, text=f"🎓 {grado_actual}° Primaria | 📅 {date.today()} | 👩‍🏫 {nombre_seleccionado.get()}", bg=FONDO, font=FUENTE_CHICA, fg="#3A3A3A").pack(anchor="w", padx=25, pady=(0,5))
-    resumen=tk.Frame(parent, bg=FONDO); resumen.pack(fill="x", padx=25, pady=5)
+
+    # ===== KPI GIGANTES ANIMADOS =====
+    kpi_frame = tk.Frame(parent, bg=FONDO)
+    kpi_frame.pack(fill="x", padx=17, pady=10)
+    kpi_asist = KPICard(kpi_frame, "ASISTENCIA", "✅", VERDE)
+    kpi_falta = KPICard(kpi_frame, "FALTAS", "❌", ROJO)
+    kpi_ret = KPICard(kpi_frame, "RETARDOS", "⏰", AMARILLO)
+    # 4to KPI: % Asistencia
+    kpi_pct_frame = tk.Frame(kpi_frame, bg=AZUL, highlightbackground=AZUL, highlightthickness=4, padx=18, pady=14)
+    kpi_pct_frame.pack(side="left", fill="both", expand=True, padx=8)
+    tk.Label(kpi_pct_frame, text="📊 % ASISTENCIA", bg=AZUL, font=("Arial",14,"bold"), fg="white").pack(anchor="w")
+    lbl_pct = tk.Label(kpi_pct_frame, text="0%", bg=AZUL, font=("Arial",42,"bold"), fg="white")
+    lbl_pct.pack(anchor="w")
+
     reglas=tk.Frame(parent, bg="#FEF9C3", highlightbackground=AMARILLO, highlightthickness=2, padx=12, pady=6); reglas.pack(fill="x", padx=25, pady=4)
     tk.Label(reglas, text="⚠️ REGLAS: 3 ⏰ Retardos = 1 ❌ Falta | +4 ❌ Faltas = 🚨 Sanción | Doble click para cambiar - SE GUARDA EN XAMPP", bg="#FEF9C3", font=("Arial",11,"bold"), fg="#92400E").pack()
     btns_arriba=tk.Frame(parent, bg=FONDO); btns_arriba.pack(fill="x", padx=25, pady=6)
@@ -232,6 +280,19 @@ def crear_tabla_asistencia_con_colores(parent, grado_actual="Tercero", es_docent
     tabla.column("No", width=40, anchor="center"); tabla.column("Alumno", width=180); tabla.column("Grado", width=90, anchor="center"); tabla.column("Estado", width=140, anchor="center"); tabla.column("Alerta", width=260, anchor="center")
     tabla.pack(fill="both", expand=True, padx=8, pady=8)
     tabla.tag_configure("ASISTENCIA", background="#DCFCE7", foreground="#065F46"); tabla.tag_configure("FALTA", background="#FEE2E2", foreground="#991B1B"); tabla.tag_configure("RETARDO", background="#FEF3C7", foreground="#92400E")
+
+    def animar_porcentaje(valor):
+        # valor 0-100
+        cur_val = [0]
+        def paso():
+            if cur_val[0] < valor:
+                cur_val[0] = min(valor, cur_val[0] + 5)
+                lbl_pct.config(text=f"{cur_val[0]}%")
+                kpi_pct_frame.after(40, paso)
+            else:
+                lbl_pct.config(text=f"{valor}%")
+        paso()
+
     def refrescar():
         datos=get_alumnos(grado_actual)
         for i in tabla.get_children(): tabla.delete(i)
@@ -244,10 +305,14 @@ def crear_tabla_asistencia_con_colores(parent, grado_actual="Tercero", es_docent
             tag="ASISTENCIA" if "Asistencia" in est else "FALTA" if "Falta" in est else "RETARDO"
             tabla.insert("", "end", values=(idx, nom, grupo, est, alerta), tags=(tag,))
         a=sum(1 for _,_,e in datos if "Asistencia" in e); f=sum(1 for _,_,e in datos if "Falta" in e); r=sum(1 for _,_,e in datos if "Retardo" in e)
-        for w in resumen.winfo_children(): w.destroy()
-        for color, txt, cant in [(VERDE,"✅ Asistencia",a),(ROJO,"❌ Falta",f),(AMARILLO,"⏰ Retardo",r)]:
-            card=tk.Frame(resumen, bg=BLANCO, padx=12, pady=6, highlightbackground=color, highlightthickness=3); card.pack(side="left", padx=(0,8))
-            tk.Label(card, text=f"{txt} {cant}", bg=BLANCO, font=("Arial",11,"bold"), fg=color).pack()
+        total = max(len(datos), 1)
+        # Animación KPI
+        kpi_asist.animar_a(a, total)
+        kpi_falta.animar_a(f, total)
+        kpi_ret.animar_a(r, total)
+        pct = int((a/total)*100)
+        animar_porcentaje(pct)
+
     refrescar()
     def cambiar(event=None):
         sel=tabla.selection()
@@ -291,7 +356,7 @@ def crear_vista_conducta_docente(parent, nombre_docente_actual):
     tk.Button(form, text=f"✅ Registrar en {grado_doc}", bg=ROSA, fg=BLANCO, bd=0, font=FUENTE_BOTON, pady=10, padx=15, command=registrar).grid(row=2, column=0, columnspan=2, pady=15, sticky="ew")
 
 def crear_vista_mis_reportes_docente(parent, nombre_docente_actual, es_director=False):
-    for w in parent.winfo_children(): w.destroy()		
+    for w in parent.winfo_children(): w.destroy()
     titulo="📂 Reportes - Toda la Primaria" if es_director else f"📂 Mis Reportes - {docente_grado_map.get(nombre_docente_actual)} (XAMPP)"
     tk.Label(parent, text=titulo, bg=FONDO, font=FUENTE_TITULO, fg=AZUL).pack(anchor="w", padx=25, pady=(15,5))
     tabla_frame=tk.Frame(parent, bg=BLANCO, highlightbackground="#E2E8F0", highlightthickness=1); tabla_frame.pack(fill="both", expand=True, padx=25, pady=10)
