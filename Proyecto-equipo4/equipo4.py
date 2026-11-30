@@ -20,7 +20,7 @@ con = mysql.connector.connect(
 )
 cur = con.cursor()
 
-
+#SERGIO
 
 #REGINA GOMEZ
 '''
