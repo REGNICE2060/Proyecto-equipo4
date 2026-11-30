@@ -24,7 +24,9 @@ con = mysql.connector.connect(
 )
 cur = con.cursor()
 
+
 #REGINA GOMEZ
+'''
 CREATE DATABASE IF NOT EXISTS proyecto1;
 USE proyecto1;
 
@@ -87,6 +89,7 @@ INSERT INTO pendientes (texto) VALUES
 ("👨‍👩‍👧 Junta padres 10am"),
 ("📢 Honores lunes - Sexto");
 
+'''
 # Crear tablas si no existen
 cur.execute("CREATE TABLE IF NOT EXISTS docentes (id INT AUTO_INCREMENT PRIMARY KEY, nombre VARCHAR(100) UNIQUE, grado VARCHAR(50))")
 cur.execute("CREATE TABLE IF NOT EXISTS directores (id INT AUTO_INCREMENT PRIMARY KEY, nombre VARCHAR(100) UNIQUE)")
