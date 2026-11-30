@@ -27,8 +27,7 @@ con = mysql.connector.connect(
 )
 cur = con.cursor()
 
-<<<<<<< HEAD:equipo4.py
-=======
+
 
 #REGINA GOMEZ
 '''
