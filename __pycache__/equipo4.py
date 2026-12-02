@@ -271,6 +271,7 @@ def crear_dashboard(parent, titulo_dashboard="Panel General"):
         tk.Label(row, text=f"{int(pct_g)}%", bg=BLANCO, fg=NAVY, font=("Segoe UI",11,"bold"), width=6).pack(side="left")
     tk.Label(parent, text="Usa el menú de la izquierda para ver Pendientes, Grados, Reportes, Buscar, Docentes y Glosario.", bg=GRIS_BG, fg=GRIS_TEXTO, font=("Segoe UI",10)).pack(pady=(0,10))
 
+
 #abril quito en la leyenda de pendientes (mysql)
 def crear_vista_pendientes(parent):
     for w in parent.winfo_children(): w.destroy(); parent.configure(bg=GRIS_BG)
@@ -302,6 +303,8 @@ def crear_vista_pendientes(parent):
             tk.Label(row, text=p, bg=BLANCO, font=("Segoe UI",12), fg=NAVY, anchor="w").pack(side="left", padx=10, fill="x", expand=True)
             for txt, bgc, cmd in [("Completar", AZUL_SERIO, lambda i=pid: [del_pendiente(i), refrescar()]), ("Editar", NAVY2, lambda i=pid, t=p: editar(i,t)), ("Eliminar", NAVY, lambda i=pid: [del_pendiente(i), refrescar()])]:
                 b=tk.Button(row, text=txt, bg=bgc, fg=BLANCO, bd=0, font=("Segoe UI",10,"bold"), padx=10, pady=6, cursor="hand2", command=cmd); b.pack(side="right", padx=3)
+
+                #valentina agrego el boton de editar en pendientes
     def editar(pid, txt):
         nuevo=simpledialog.askstring("Editar pendiente", "Corrige:", initialvalue=txt)
         if nuevo and nuevo.strip(): update_pendiente(pid, nuevo.strip()); refrescar()
