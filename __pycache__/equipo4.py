@@ -2,7 +2,7 @@
 1.- No esta agregado aqui el script de la base de datos para yo poderlo copiar y pegar en xampp 
 y crear la base de para poder continuar con la revisión y hacer pruebas.
 '''
-#Regina sube el proyecto nuevo
+#Regina sube el proyecto
 # EQUIPO 4 - ESCUELA PRIMARIA NEZAHUALCOYOTL - SOLO AZULES - SERIO + KPIs + ANIMACIONES
 # Portable: MySQL si hay XAMPP, si no SQLite escuela.db
 
@@ -187,6 +187,7 @@ tk.Label(centro, text="CONTRASEÑA", bg=BLANCO, fg=SLATE, font=("Segoe UI",10,"b
 pass_frame=tk.Frame(centro, bg=BLANCO, highlightbackground=GRIS_LINE, highlightthickness=1); pass_frame.pack(fill="x", ipady=10, pady=(0,14))
 entry_pass=tk.Entry(pass_frame, bd=0, bg=BLANCO, font=("Segoe UI",11), fg=SLATE, show="•"); entry_pass.insert(0,"123"); entry_pass.pack(side="left", fill="x", expand=True, padx=12)
 mostrar=[False]
+#Regina 
 def toggle_ojo():
     mostrar[0]=not mostrar[0]; entry_pass.config(show="" if mostrar[0] else "•"); btn_ojo.config(text="Ocultar" if mostrar[0] else "Mostrar")
 btn_ojo=tk.Button(pass_frame, text="Mostrar", bg=BLANCO, fg=AZUL_SERIO, bd=0, font=("Segoe UI",10,"bold"), command=toggle_ojo); btn_ojo.pack(side="right", padx=10)
