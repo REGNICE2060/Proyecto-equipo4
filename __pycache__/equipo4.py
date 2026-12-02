@@ -271,7 +271,7 @@ def crear_dashboard(parent, titulo_dashboard="Panel General"):
         tk.Label(row, text=f"{int(pct_g)}%", bg=BLANCO, fg=NAVY, font=("Segoe UI",11,"bold"), width=6).pack(side="left")
     tk.Label(parent, text="Usa el menú de la izquierda para ver Pendientes, Grados, Reportes, Buscar, Docentes y Glosario.", bg=GRIS_BG, fg=GRIS_TEXTO, font=("Segoe UI",10)).pack(pady=(0,10))
 
-# ===== PENDIENTES =====
+#abril quito en la leyenda de pendientes (mysql)
 def crear_vista_pendientes(parent):
     for w in parent.winfo_children(): w.destroy(); parent.configure(bg=GRIS_BG)
     header=tk.Frame(parent, bg=BLANCO, highlightbackground=GRIS_LINE, highlightthickness=1); header.pack(fill="x", padx=28, pady=(18,12), ipady=10)
