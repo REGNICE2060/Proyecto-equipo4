@@ -292,17 +292,18 @@ def crear_vista_pendientes(parent):
     tk.Button(form, text="Agregar", bg=NAVY, fg=BLANCO, bd=0, font=("Segoe UI",11,"bold"), padx=18, pady=8, cursor="hand2", command=agregar).pack(side="left", padx=4)
     e_nuevo.bind("<Return>", lambda e: agregar())
     contenedor=tk.Frame(parent, bg=GRIS_BG); contenedor.pack(fill="both", expand=True, padx=28, pady=6)
+    #valentina mejoro el logo de bote de basura
     def refrescar():
-        for w in contenedor.winfo_children(): w.destroy()
-        pens=get_pendientes()
-        if not pens:
-            tk.Label(contenedor, text="Sin pendientes. Todo en orden.", bg=GRIS_BG, font=("Segoe UI",13,"bold"), fg=AZUL_SERIO).pack(pady=30); return
-        for pid,p in pens:
-            row=tk.Frame(contenedor, bg=BLANCO, highlightbackground=GRIS_LINE, highlightthickness=1, padx=16, pady=12); row.pack(fill="x", pady=5)
-            tk.Label(row, text="▸", bg=BLANCO, fg=NAVY, font=("Segoe UI",14,"bold")).pack(side="left")
-            tk.Label(row, text=p, bg=BLANCO, font=("Segoe UI",12), fg=NAVY, anchor="w").pack(side="left", padx=10, fill="x", expand=True)
-            for txt, bgc, cmd in [("Completar", AZUL_SERIO, lambda i=pid: [del_pendiente(i), refrescar()]), ("Editar", NAVY2, lambda i=pid, t=p: editar(i,t)), ("Eliminar", NAVY, lambda i=pid: [del_pendiente(i), refrescar()])]:
-                b=tk.Button(row, text=txt, bg=bgc, fg=BLANCO, bd=0, font=("Segoe UI",10,"bold"), padx=10, pady=6, cursor="hand2", command=cmd); b.pack(side="right", padx=3)
+            for w in contenedor.winfo_children(): w.destroy()
+            pens=get_pendientes()
+            if not pens:
+                tk.Label(contenedor, text="Sin pendientes. Todo en orden.", bg=GRIS_BG, font=("Segoe UI",13,"bold"), fg=AZUL_SERIO).pack(pady=30); return
+            for pid,p in pens:
+                row=tk.Frame(contenedor, bg=BLANCO, highlightbackground=GRIS_LINE, highlightthickness=1, padx=16, pady=12); row.pack(fill="x", pady=5)
+                tk.Label(row, text="▸", bg=BLANCO, fg=NAVY, font=("Segoe UI",14,"bold")).pack(side="left")
+                tk.Label(row, text=p, bg=BLANCO, font=("Segoe UI",12), fg=NAVY, anchor="w").pack(side="left", padx=10, fill="x", expand=True)
+                for txt, bgc, cmd in [("Completar", AZUL_SERIO, lambda i=pid: [del_pendiente(i), refrescar()]), ("Editar", NAVY2, lambda i=pid, t=p: editar(i,t)), ("Eliminar", NAVY, lambda i=pid: [del_pendiente(i), refrescar()])]:
+                    b=tk.Button(row, text=txt, bg=bgc, fg=BLANCO, bd=0, font=("Segoe UI",10,"bold"), padx=10, pady=6, cursor="hand2", command=cmd); b.pack(side="right", padx=3)
 
                 #valentina agrego el boton de editar en pendientes
     def editar(pid, txt):
