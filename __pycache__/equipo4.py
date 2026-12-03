@@ -505,6 +505,7 @@ def crear_vista_gestion_docentes(parent):
         nuevo_grado=simpledialog.askstring("Editar grado", f"Grado ({', '.join(GRADOS)}):", initialvalue=vals[2])
         if not nuevo_grado or nuevo_grado not in GRADOS: messagebox.showwarning("Aviso","Grado no válido"); return
         db_execute("UPDATE docentes SET nombre=%s, grado=%s WHERE nombre=%s", (nuevo.strip(), nuevo_grado, viejo)); db_commit(); refrescar_listas_login(); refrescar()
+        #uriel agrego el boton de editar en la parte de docente
     tk.Button(btns, text="Agregar docente", bg=NAVY, fg=BLANCO, bd=0, font=("Segoe UI",11,"bold"), pady=10, padx=18, cursor="hand2", command=agregar).pack(side="left", padx=4)
     tk.Button(btns, text="Editar", bg=AZUL_SERIO, fg=BLANCO, bd=0, font=("Segoe UI",11,"bold"), pady=10, padx=16, command=editar).pack(side="left", padx=4)
     tk.Button(btns, text="Quitar", bg=NAVY2, fg=BLANCO, bd=0, font=("Segoe UI",11,"bold"), pady=10, padx=16, command=quitar).pack(side="left", padx=4)
