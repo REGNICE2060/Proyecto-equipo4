@@ -518,6 +518,7 @@ def crear_vista_gestion_docentes(parent):
     tabla.pack(side="left", fill="both", expand=True, padx=8, pady=8); scroll.pack(side="right", fill="y")
     refrescar()
 
+#uriel y miguel agregamos el glosario en pdf
 def crear_vista_glosario(parent):
     for w in parent.winfo_children(): w.destroy(); parent.configure(bg=GRIS_BG)
     header=tk.Frame(parent, bg=BLANCO, highlightbackground=GRIS_LINE, highlightthickness=1); header.pack(fill="x", padx=28, pady=(18,12), ipady=10)
