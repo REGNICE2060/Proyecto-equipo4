@@ -476,6 +476,7 @@ def crear_vista_gestion_docentes(parent):
     def refrescar():
         for i in tabla.get_children(): tabla.delete(i)
         for idx,(doc,grd,tipo) in enumerate(get_docentes(),1): tabla.insert("", "end", values=(idx,doc,grd,tipo))
+        #REGINA. edito el apartado de docente
     def agregar():
         nombre=entry_doc.get().strip(); grado=combo_grado.get()
         if not nombre: messagebox.showwarning("Aviso","Escribe el nombre del docente"); return
