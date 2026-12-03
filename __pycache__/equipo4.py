@@ -386,7 +386,7 @@ def crear_vista_conducta_docente(parent, nombre_docente_actual):
         dialogo_acoplado("Registrado", f"Reporte de {e_alumno.get()} guardado\nVisible para Dirección en Reportes")
         e_alumno.delete(0, tk.END); e_incid.delete(0, tk.END)
     tk.Button(form, text=f"Registrar en {grado_doc}°", bg=NAVY, fg=BLANCO, bd=0, font=("Segoe UI",11,"bold"), pady=10, padx=16, command=registrar).grid(row=2, column=0, columnspan=2, pady=12, sticky="ew")
-
+#abril coloco la barra deslizadora
 def crear_vista_mis_reportes_docente(parent, nombre_docente_actual, es_director=False):
     for w in parent.winfo_children(): w.destroy(); parent.configure(bg=GRIS_BG)
     header=tk.Frame(parent, bg=BLANCO, highlightbackground=GRIS_LINE, highlightthickness=1); header.pack(fill="x", padx=28, pady=(18,12), ipady=10)
@@ -476,10 +476,12 @@ def crear_vista_gestion_docentes(parent):
     def refrescar():
         for i in tabla.get_children(): tabla.delete(i)
         for idx,(doc,grd,tipo) in enumerate(get_docentes(),1): tabla.insert("", "end", values=(idx,doc,grd,tipo))
-        #REGINA. edito el apartado de docente
+  #REGINA. edito el apartado de docente
     def agregar():
         nombre=entry_doc.get().strip(); grado=combo_grado.get()
         if not nombre: messagebox.showwarning("Aviso","Escribe el nombre del docente"); return
+
+       
         db_execute("SELECT COUNT(*) FROM docentes WHERE grado=%s AND tipo='Titular'", (grado,)); ya=cur.fetchone()[0]>0; tipo="Titular"
         if ya:
             if not messagebox.askyesno("Sustituto", f"Ya hay Titular en {grado}°. ¿Agregar como Sustituto?"): return
