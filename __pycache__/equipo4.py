@@ -481,11 +481,11 @@ def crear_vista_gestion_docentes(parent):
         nombre=entry_doc.get().strip(); grado=combo_grado.get()
         if not nombre: messagebox.showwarning("Aviso","Escribe el nombre del docente"); return
 
-       
+#Miguel puso la advertencia al agregar otro docente
         db_execute("SELECT COUNT(*) FROM docentes WHERE grado=%s AND tipo='Titular'", (grado,)); ya=cur.fetchone()[0]>0; tipo="Titular"
         if ya:
-            if not messagebox.askyesno("Sustituto", f"Ya hay Titular en {grado}°. ¿Agregar como Sustituto?"): return
-            tipo="Sustituto"
+                    if not messagebox.askyesno("Sustituto", f"Ya hay Titular en {grado}°. ¿Agregar como Sustituto?"): return
+                    tipo="Sustituto"
         try:
             if MODO=="mysql": db_execute("INSERT INTO docentes (nombre, grado, tipo) VALUES (%s,%s,%s) ON DUPLICATE KEY UPDATE grado=VALUES(grado), tipo=VALUES(tipo)", (nombre,grado,tipo))
             else: db_execute("INSERT OR REPLACE INTO docentes (nombre, grado, tipo) VALUES (%s,%s,%s)", (nombre,grado,tipo))
