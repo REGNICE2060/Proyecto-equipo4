@@ -370,6 +370,51 @@ def crear_tabla_asistencia_con_colores(parent, grado_actual="Tercero"):
     tk.Button(btns, text="Guardar", bg=AZUL_SERIO, fg=BLANCO, bd=0, font=("Segoe UI",11,"bold"), pady=10, padx=14, command=lambda: dialogo_acoplado("Guardado", f"Lista {grado_actual}° guardada")).pack(side="left", padx=4)
     tk.Button(btns, text="Volver", bg=NAVY2, fg=BLANCO, bd=0, font=("Segoe UI",11,"bold"), pady=10, padx=14, command=lambda: parent.cambiar_a_grados()).pack(side="left", padx=4)
     tabla.bind("<Double-1>", cambiar)
+    
+#Valentina agrego el apartado de justificante en docentes
+def crear_vista_justificar(parent, nombre_docente_actual):
+    for w in parent.winfo_children(): w.destroy(); parent.configure(bg=GRIS_BG)
+    grado_doc = docente_grado_map.get(nombre_docente_actual, "General")
+    header = tk.Frame(parent, bg=BLANCO, highlightbackground=GRIS_LINE, highlightthickness=1)
+    header.pack(fill="x", padx=28, pady=(18,12), ipady=10)
+    tk.Label(header, text=f"Justificar Falta / Retardo  •  {grado_doc}°", bg=BLANCO, fg=NAVY, font=FUENTE_TITULO).pack(side="left", padx=18)
+
+    form = tk.Frame(parent, bg=BLANCO, highlightbackground=GRIS_LINE, highlightthickness=1, padx=18, pady=16)
+    form.pack(fill="x", padx=28, pady=10)
+
+    tk.Label(form, text="Alumno:", bg=BLANCO, font=("Segoe UI",11,"bold"), fg=NAVY).grid(row=0, column=0, sticky="w")
+    e_alumno = tk.Entry(form, font=("Segoe UI",11), bd=1, relief="solid", width=30)
+    e_alumno.grid(row=0, column=1, padx=10, pady=6, ipady=6)
+
+    tk.Label(form, text="Tipo:", bg=BLANCO, font=("Segoe UI",11,"bold"), fg=NAVY).grid(row=1, column=0, sticky="w")
+    combo_tipo = ttk.Combobox(form, values=["Falta","Retardo"], width=28, font=("Segoe UI",11))
+    combo_tipo.grid(row=1, column=1, padx=10, pady=6); combo_tipo.current(0)
+
+    tk.Label(form, text="Motivo del justificante:", bg=BLANCO, font=("Segoe UI",11,"bold"), fg=NAVY).grid(row=2, column=0, sticky="w")
+    e_motivo = tk.Entry(form, font=("Segoe UI",11), bd=1, relief="solid", width=30)
+    e_motivo.grid(row=2, column=1, padx=10, pady=6, ipady=6)
+
+    def guardar():
+        if not e_alumno.get().strip() or not e_motivo.get().strip():
+            messagebox.showwarning("Aviso","Llena alumno y motivo"); return
+        add_justificante(e_alumno.get().strip(), grado_doc, combo_tipo.get(), e_motivo.get().strip(), str(date.today()), nombre_docente_actual)
+        # Si justifica, le quita la falta o retardo automáticamente
+        cont = get_contador(grado_doc, e_alumno.get().strip())
+        if combo_tipo.get() == "Falta" and cont["faltas"] > 0:
+            set_contador(grado_doc, e_alumno.get().strip(), cont["retardos"], cont["faltas"]-1)
+        if combo_tipo.get() == "Retardo" and cont["retardos"] > 0:
+            set_contador(grado_doc, e_alumno.get().strip(), cont["retardos"]-1, cont["faltas"])
+        set_estado(e_alumno.get().strip(), grado_doc, "✅ Asistencia")
+        dialogo_acoplado("Justificado", f"Justificante de {e_alumno.get()} guardado\nSe le quitó 1 {combo_tipo.get()} y quedó en Asistencia")
+        e_alumno.delete(0, tk.END); e_motivo.delete(0, tk.END)
+
+    tk.Button(form, text="Guardar Justificante", bg=NAVY, fg=BLANCO, bd=0, font=("Segoe UI",11,"bold"), pady=10, padx=16, command=guardar).grid(row=3, column=0, columnspan=2, pady=12, sticky="ew")
+
+def add_justificante(a,g,tipo,m,f,d):
+    db_execute("INSERT INTO justificantes (alumno, grado, tipo, motivo, fecha, docente) VALUES (%s,%s,%s,%s,%s,%s)",(a,g,tipo,m,f,d)); db_commit()
+
+def get_justificantes():
+    db_execute("SELECT alumno, grado, tipo, motivo, fecha, docente, estado FROM justificantes"); return cur.fetchall()
 
 def crear_vista_conducta_docente(parent, nombre_docente_actual):
     for w in parent.winfo_children(): w.destroy(); parent.configure(bg=GRIS_BG)
