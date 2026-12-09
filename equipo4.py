@@ -832,4 +832,4 @@ def login():
         docente_grado_map = get_docentes_dict(); mostrar_docente(); return
     messagebox.showwarning("Aviso", f"Usuario '{usuario}' no encontrado.\n\nPídele al director que te dé de alta.")
 if __name__=="__main__":
-    root.mainloop()
+    root.mainloop()#
