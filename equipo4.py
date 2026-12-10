@@ -14,7 +14,7 @@ BASE_DIR=os.path.dirname(os.path.abspath(__file__)) if '__file__' in globals() e
 RUTA_GLOSARIO=os.path.join(BASE_DIR,"glosario.pdf")
 GRADOS=["Primero","Segundo","Tercero","Cuarto","Quinto","Sexto"]
 
-# ===== CONEXION MYSQL - SI NO HAY BASE, NO ABRE =====
+# ===== CONEXION MYSQL =====
 def _morir(mensaje):
     _r=tk.Tk(); _r.withdraw()
     messagebox.showerror("Sin Base de Datos", mensaje)
@@ -141,7 +141,7 @@ except: root.attributes('-zoomed', True)
 main=tk.Frame(root, bg=GRIS_BG); main.pack(fill="both", expand=True)
 docente_grado_map=get_docentes_dict(); lista_directores=get_directores()
 
-# ===== LOGIN SERIO PERO VIVO - NEZAHUALCOYOTL =====
+# ===== LOGIN - NEZAHUALCOYOTL =====
 login_frame=tk.Frame(main, bg="#0B2447"); director_frame=tk.Frame(main, bg=GRIS_BG); docente_frame=tk.Frame(main, bg=GRIS_BG)
 login_frame.pack(fill="both", expand=True)
 panel_izq=tk.Frame(login_frame, bg="#0B2447", width=480); panel_izq.pack(side="left", fill="y"); panel_izq.pack_propagate(False)
@@ -188,7 +188,7 @@ user_frame=tk.Frame(centro, bg="white", highlightbackground="#E2E8F0", highlight
 tk.Label(user_frame, text="  ◉  ", bg="white", fg="#0B2447", font=("Segoe UI", 11)).pack(side="left")
 entry_usuario=tk.Entry(user_frame, bd=0, bg="white", fg="#0F172A", insertbackground="#0B2447", font=("Segoe UI", 11))
 entry_usuario.pack(side="left", fill="x", expand=True, padx=6, pady=11)
-# ===== YA VIENE PUESTO: Director / 123 =====
+# ===== Director / 123 =====
 entry_usuario.insert(0, "Director")
 entry_usuario.bind("<FocusIn>", lambda e: brillo_entry(user_frame, True))
 entry_usuario.bind("<FocusOut>", lambda e: brillo_entry(user_frame, False))
@@ -814,7 +814,7 @@ def login():
         messagebox.showwarning("Aviso","Escribe tu usuario"); return
     if clave != "123":
         messagebox.showwarning("Aviso","Contraseña incorrecta"); return
-    # Si escribes "Director" entra como el primer director de la base
+    # Si se escribe "Director" entra como el primer director de la base
     if usuario.lower() == "director":
         db_execute("SELECT nombre FROM directores LIMIT 1")
         r0 = cur.fetchone()
